@@ -1,5 +1,11 @@
 # build output
 dist/
+.vercel/
+
+# local agent and test artifacts
+.agents/
+skills-lock.json
+test/
 
 # generated types
 .astro/

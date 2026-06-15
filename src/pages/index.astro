@@ -1,11 +1,367 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const categoryCards = [
+	{
+		title: 'Content Quality',
+		weight: '20%',
+		copy: 'Reviews resume length, action verbs, bullet clarity, weak language, and recruiter readability.',
+	},
+	{
+		title: 'Mandatory Information',
+		weight: '15%',
+		copy: 'Checks email, phone, links, and core sections such as experience, education, and skills.',
+	},
+	{
+		title: 'Spelling & Grammar Check',
+		weight: '15%',
+		copy: 'Flags repeated words, common typos, long sentences, passive phrasing, and punctuation issues.',
+	},
+	{
+		title: 'Skills & Keyword Targeting',
+		weight: '25%',
+		copy: 'Compares resume language with the job description to show matched and missing role keywords.',
+	},
+	{
+		title: 'AI Detection',
+		weight: '10%',
+		copy: 'Estimates AI-tone risk from generic phrases and repetitive structure. It is a signal, not proof.',
+	},
+	{
+		title: 'Quantified Points',
+		weight: '15%',
+		copy: 'Finds bullets with numbers, percentages, money, scale, deadlines, or measurable outcomes.',
+	},
+];
+
+const betterIdeas = [
+	'JD-first checker on the first screen instead of hiding job matching inside another app.',
+	'Transparent score weights and evidence so users know exactly why the score changed.',
+	'Private browser-side analysis for pasted text with no account gate for the basic report.',
+	'Role evidence gap list grouped into matched, missing, and weakly supported requirements.',
+	'Quantification finder that points to bullets that need numbers and business impact.',
+	'AI-tone warning with a reliability caveat instead of presenting AI detection as certainty.',
+	'Exportable report text for tracking resume versions across applications.',
+	'Future upgrade path for local PDF/DOCX parsing, version diffing, and recruiter-facing summaries.',
+];
 ---
 
-<Layout>
-	<Welcome />
+<Layout
+	title="ATS Resume Checkers - Free ATS Resume Checker"
+	description="Paste a resume and job description to get an ATS-style score across content quality, mandatory information, grammar, keyword targeting, AI-tone risk, and quantified impact."
+>
+	<header class="sticky top-0 z-40 border-b border-hairline bg-canvas/90 backdrop-blur">
+		<nav class="mx-auto flex h-16 max-w-page items-center justify-between gap-4 px-4 sm:px-6 lg:px-8" aria-label="Main Navigation">
+			<a href="/" class="focus-ring flex min-w-0 items-center gap-3 rounded-vercel-sm text-sm font-medium text-ink no-underline">
+				<span class="grid size-7 shrink-0 place-items-center rounded-vercel-sm bg-primary text-sm font-semibold text-canvas">A</span>
+				<span class="truncate" translate="no">ATS Resume Checkers</span>
+			</a>
+			<div class="hidden items-center gap-1 md:flex">
+				<a class="focus-ring rounded-full px-3 py-2 text-sm text-body hover:bg-canvas-soft-2 hover:text-ink" href="#method">Method</a>
+				<a class="focus-ring rounded-full px-3 py-2 text-sm text-body hover:bg-canvas-soft-2 hover:text-ink" href="#advantages">Advantages</a>
+				<a class="focus-ring rounded-full px-3 py-2 text-sm text-body hover:bg-canvas-soft-2 hover:text-ink" href="#faq">FAQ</a>
+			</div>
+			<div class="flex shrink-0 items-center gap-2">
+				<button class="theme-toggle focus-ring" type="button" data-theme-toggle aria-label="Toggle dark mode" aria-pressed="false">
+					<span class="theme-toggle-indicator" aria-hidden="true"></span>
+					<span class="hidden sm:inline" data-theme-label>Light</span>
+				</button>
+				<a class="btn btn-primary btn-small" href="#checker">Check Resume</a>
+			</div>
+		</nav>
+	</header>
+
+	<main id="main">
+		<section class="relative overflow-hidden border-b border-hairline bg-canvas">
+			<div class="mesh-gradient pointer-events-none absolute inset-x-0 top-0 h-72" aria-hidden="true"></div>
+			<div class="relative mx-auto max-w-page px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+				<div class="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(360px,1.05fr)] lg:items-start">
+					<div class="max-w-3xl">
+						<p class="mono-label mb-4">FREE ATS SCORE / JD MATCH / PRIVACY-FIRST</p>
+						<h1 class="max-w-3xl text-5xl font-semibold leading-none text-balance text-ink sm:text-6xl">
+							ATS Resume Checkers.
+						</h1>
+						<p class="mt-5 max-w-2xl text-lg leading-8 text-body">
+							Upload a resume PDF, compare it against a real job description, and get a transparent score across content quality, required sections, grammar, keyword match, AI-tone risk, and quantified impact.
+						</p>
+						<div class="mt-7 flex flex-col gap-3 sm:flex-row">
+							<a class="btn btn-primary" href="#checker">Analyze Resume</a>
+							<a class="btn btn-secondary" href="#method">View Method</a>
+						</div>
+						<div class="mt-8 grid gap-3 sm:grid-cols-3">
+							<div class="card px-4 py-3">
+								<p class="mono-label">WEIGHTS</p>
+								<p class="mt-1 text-2xl font-semibold tabular-nums text-ink">6</p>
+								<p class="text-sm text-body">Scoring categories</p>
+							</div>
+							<div class="card px-4 py-3">
+								<p class="mono-label">MODE</p>
+								<p class="mt-1 text-2xl font-semibold text-ink">Local</p>
+								<p class="text-sm text-body">PDF text stays in-browser</p>
+							</div>
+							<div class="card px-4 py-3">
+								<p class="mono-label">REPORT</p>
+								<p class="mt-1 text-2xl font-semibold text-ink">Instant</p>
+								<p class="text-sm text-body">Actions and evidence gaps</p>
+							</div>
+						</div>
+					</div>
+
+					<section id="checker" class="card-float scroll-mt-24 overflow-hidden" aria-labelledby="checker-title" data-checker>
+						<div class="border-b border-hairline p-5 sm:p-6">
+							<p class="mono-label">ONLINE CHECKER</p>
+							<h2 id="checker-title" class="mt-2 text-2xl font-semibold text-ink">Run An ATS-Style Resume Scan</h2>
+							<p class="mt-2 text-sm leading-6 text-body">
+								Upload a resume PDF and paste the target job description. The extracted resume text is shown for review before analysis.
+							</p>
+							<p class="mt-2 text-xs leading-5 text-mute">Primary scorer: GPT-5.5 via a secure server API. Local heuristics are used only as fallback.</p>
+						</div>
+
+						<div class="grid gap-0 lg:grid-cols-[minmax(0,1fr)_360px]">
+							<form class="space-y-5 border-b border-hairline p-5 sm:p-6 lg:border-b-0 lg:border-r" data-checker-form>
+								<div class="rounded-vercel-md border border-dashed border-hairline bg-canvas-soft p-4">
+									<label class="block text-sm font-medium text-ink" for="resumeFile">Resume PDF</label>
+									<p class="mt-1 text-sm leading-6 text-body">Upload a selectable-text PDF. The parser handles multi-page, column-based, and positioned text; image-only scanned PDFs need OCR.</p>
+									<input
+										id="resumeFile"
+										name="resumeFile"
+										type="file"
+										accept=".pdf,.txt,.md,.rtf,application/pdf,text/plain,text/markdown,application/rtf"
+										class="mt-3 block w-full cursor-pointer rounded-vercel-sm border border-hairline bg-canvas px-3 py-2 text-sm text-body file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-canvas hover:border-hairline-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+									/>
+									<p id="fileStatus" class="mt-2 text-sm text-body" aria-live="polite"></p>
+								</div>
+
+								<div>
+									<label class="mb-2 block text-sm font-medium text-ink" for="resumeText">Extracted Resume Text</label>
+									<div class="input-shell">
+										<textarea
+											id="resumeText"
+											name="resumeText"
+											autocomplete="off"
+											spellcheck="true"
+											rows="10"
+											class="block min-h-56 w-full rounded-vercel-md border-0 bg-transparent p-3 text-sm leading-6 text-ink outline-none placeholder:text-mute"
+											placeholder="Upload a PDF to extract resume text, or paste resume text here&hellip;"
+										></textarea>
+									</div>
+									<p class="mt-2 text-xs leading-5 text-mute">Review the extracted text if the PDF uses columns, tables, or custom fonts.</p>
+								</div>
+
+								<div>
+									<label class="mb-2 block text-sm font-medium text-ink" for="jobDescription">Job Description</label>
+									<div class="input-shell">
+										<textarea
+											id="jobDescription"
+											name="jobDescription"
+											autocomplete="off"
+											spellcheck="true"
+											rows="8"
+											class="block min-h-44 w-full rounded-vercel-md border-0 bg-transparent p-3 text-sm leading-6 text-ink outline-none placeholder:text-mute"
+											placeholder="Paste the target job description here&hellip;"
+										></textarea>
+									</div>
+								</div>
+
+								<div class="flex flex-col gap-3 sm:flex-row">
+									<button class="btn btn-primary" type="submit">Analyze Resume</button>
+									<button class="btn btn-secondary" type="button" data-demo-button>Fill Demo</button>
+									<button class="btn btn-secondary" type="button" data-clear-button>Clear</button>
+								</div>
+								<p class="text-xs leading-5 text-mute">
+									LLM scoring reviews the resume and job description together. It helps find resume issues, but it does not guarantee interviews or represent any employer's ATS.
+								</p>
+							</form>
+
+							<aside class="bg-canvas-soft p-5 sm:p-6" aria-label="Resume Score Report">
+								<div id="emptyReport" class="card p-5">
+									<p class="mono-label">WAITING FOR INPUT</p>
+									<h3 class="mt-2 text-xl font-semibold text-ink">Your Score Will Appear Here</h3>
+									<p class="mt-2 text-sm leading-6 text-body">
+										Run the scan to see category scores, missing keywords, quantified bullet coverage, and the first actions to fix.
+									</p>
+								</div>
+
+								<div id="reportPanel" class="hidden space-y-4" aria-live="polite">
+									<div class="card p-5">
+										<div class="flex items-start justify-between gap-4">
+											<div>
+												<p class="mono-label">FINAL SCORE</p>
+												<p class="mt-2 text-5xl font-semibold tabular-nums text-ink"><span id="overallScore">0</span><span class="text-2xl text-body">%</span></p>
+											</div>
+											<span id="scoreBand" class="rounded-full px-3 py-1 text-sm font-medium">Draft</span>
+										</div>
+										<div class="mt-4 h-2 overflow-hidden rounded-full bg-hairline">
+											<div id="scoreBar" class="report-bar h-full rounded-full" style="width: 0%"></div>
+										</div>
+										<p id="scoreSummary" class="mt-4 text-sm leading-6 text-body"></p>
+										<p id="analysisModel" class="mono-label mt-3"></p>
+									</div>
+
+									<div class="grid grid-cols-2 gap-3">
+										<div class="card p-4">
+											<p class="mono-label">MATCHED</p>
+											<p class="mt-1 text-2xl font-semibold tabular-nums text-ink" id="matchedCount">0</p>
+											<p class="text-xs text-body">JD keywords</p>
+										</div>
+										<div class="card p-4">
+											<p class="mono-label">MISSING</p>
+											<p class="mt-1 text-2xl font-semibold tabular-nums text-ink" id="missingCount">0</p>
+											<p class="text-xs text-body">Priority terms</p>
+										</div>
+									</div>
+
+									<div id="categoryResults" class="space-y-3"></div>
+
+									<div class="card p-5">
+										<h3 class="text-base font-semibold text-ink">Top Actions</h3>
+										<ul id="actionList" class="mt-3 space-y-2 text-sm leading-6 text-body"></ul>
+									</div>
+
+									<div class="card p-5">
+										<h3 class="text-base font-semibold text-ink">Role Evidence Gap</h3>
+										<div class="mt-3">
+											<p class="text-xs font-medium text-body">Missing role evidence</p>
+											<div id="missingKeywords" class="mt-2 flex flex-wrap gap-2"></div>
+										</div>
+										<div class="mt-4">
+											<p class="text-xs font-medium text-body">Matched role evidence</p>
+											<div id="matchedKeywords" class="mt-2 flex flex-wrap gap-2"></div>
+										</div>
+									</div>
+
+									<div class="flex flex-col gap-3">
+										<button class="btn btn-secondary" type="button" data-copy-report>Copy Report</button>
+										<button class="btn btn-secondary" type="button" data-download-report>Download Report</button>
+										<p id="reportStatus" class="text-sm text-body" aria-live="polite"></p>
+									</div>
+								</div>
+							</aside>
+						</div>
+					</section>
+				</div>
+			</div>
+		</section>
+
+		<section id="method" class="border-b border-hairline bg-canvas-soft py-16 sm:py-20">
+			<div class="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
+				<div class="max-w-2xl">
+					<p class="mono-label">SCORING METHOD</p>
+					<h2 class="mt-3 text-3xl font-semibold text-balance text-ink sm:text-4xl">A Transparent ATS-Style Formula.</h2>
+					<p class="mt-4 text-base leading-7 text-body">
+						The checker combines resume completeness, writing quality, keyword coverage, and measurable impact. The JD match carries the highest weight because applicant tracking systems and recruiters both search for role-specific evidence.
+					</p>
+				</div>
+				<div class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+					{categoryCards.map((card) => (
+						<article class="card p-5">
+							<div class="flex items-start justify-between gap-4">
+								<h3 class="text-lg font-semibold text-ink">{card.title}</h3>
+								<span class="rounded-full bg-canvas-soft-2 px-2.5 py-1 text-xs font-medium text-body">{card.weight}</span>
+							</div>
+							<p class="mt-3 text-sm leading-6 text-body">{card.copy}</p>
+						</article>
+					))}
+				</div>
+			</div>
+		</section>
+
+		<section id="advantages" class="border-b border-hairline bg-canvas py-16 sm:py-20">
+			<div class="mx-auto grid max-w-page gap-8 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:px-8">
+				<div>
+					<p class="mono-label">PRODUCT IDEAS</p>
+					<h2 class="mt-3 text-3xl font-semibold text-balance text-ink sm:text-4xl">Better Than A Basic Resume Checker.</h2>
+					<p class="mt-4 text-base leading-7 text-body">
+						A strong checker should not stop at a score. It should show what changed, why it matters, and what to edit next.
+					</p>
+				</div>
+				<div class="card-float overflow-hidden">
+					<ul class="divide-y divide-hairline">
+						{betterIdeas.map((idea, index) => (
+							<li class="flex gap-4 p-4 sm:p-5">
+								<span class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-primary font-mono text-xs text-canvas">
+									{String(index + 1).padStart(2, '0')}
+								</span>
+								<p class="text-sm leading-6 text-body">{idea}</p>
+							</li>
+						))}
+					</ul>
+				</div>
+			</div>
+		</section>
+
+		<section class="theme-invert-band py-16 sm:py-20">
+			<div class="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
+				<div class="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-center">
+					<div>
+						<p class="mono-label theme-invert-muted">SCORE BANDS</p>
+						<h2 class="mt-3 text-3xl font-semibold text-balance sm:text-4xl">Know What To Fix Before You Apply.</h2>
+						<p class="theme-invert-muted mt-4 text-base leading-7">
+							A score above 85 means the resume is likely ready for this role. A score below 75 usually means keywords, quantified bullets, or required sections need work before sending.
+						</p>
+					</div>
+					<div class="grid gap-3 sm:grid-cols-2">
+						<div class="theme-invert-card p-5">
+							<p class="text-3xl font-semibold tabular-nums">85+</p>
+							<p class="theme-invert-muted mt-2 text-sm">Role-ready. Tune wording, then apply.</p>
+						</div>
+						<div class="theme-invert-card p-5">
+							<p class="text-3xl font-semibold tabular-nums">75-84</p>
+							<p class="theme-invert-muted mt-2 text-sm">Good draft. Close keyword and impact gaps.</p>
+						</div>
+						<div class="theme-invert-card p-5">
+							<p class="text-3xl font-semibold tabular-nums">60-74</p>
+							<p class="theme-invert-muted mt-2 text-sm">Needs revision. Add evidence and structure.</p>
+						</div>
+						<div class="theme-invert-card p-5">
+							<p class="text-3xl font-semibold tabular-nums">&lt;60</p>
+							<p class="theme-invert-muted mt-2 text-sm">High risk. Rebuild around the target JD.</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="faq" class="bg-canvas-soft py-16 sm:py-20">
+			<div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+				<p class="mono-label">FAQ</p>
+				<h2 class="mt-3 text-3xl font-semibold text-ink sm:text-4xl">Common Questions.</h2>
+				<div class="mt-8 divide-y divide-hairline rounded-vercel-lg bg-canvas shadow-card">
+					<details class="group p-5" open>
+						<summary class="cursor-pointer list-none text-base font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
+							Does This Guarantee An Interview?
+						</summary>
+						<p class="mt-3 text-sm leading-6 text-body">
+							No. The score helps find gaps that ATS software and recruiters may care about, but interview outcomes still depend on experience, timing, referrals, and hiring criteria.
+						</p>
+					</details>
+					<details class="group p-5">
+						<summary class="cursor-pointer list-none text-base font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
+							Is The AI Detection Definitive?
+						</summary>
+						<p class="mt-3 text-sm leading-6 text-body">
+							No. The AI category is an AI-tone risk signal based on generic phrasing and repetitive structure. It should guide editing, not make authorship claims.
+						</p>
+					</details>
+					<details class="group p-5">
+						<summary class="cursor-pointer list-none text-base font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
+							Why Paste The Job Description?
+						</summary>
+						<p class="mt-3 text-sm leading-6 text-body">
+							Generic resume scores are weak. A JD lets the checker compare your resume to the exact skills, tools, responsibilities, and keywords for the role.
+						</p>
+					</details>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer class="border-t border-hairline bg-canvas py-10">
+		<div class="mx-auto flex max-w-page flex-col gap-4 px-4 text-sm text-body sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+			<p translate="no">ATS Resume Checkers</p>
+			<p>Built for atsresumecheckers.com. PDF parsing and basic checks run in your browser.</p>
+		</div>
+	</footer>
+
+	<script src="../scripts/checker.ts"></script>
 </Layout>

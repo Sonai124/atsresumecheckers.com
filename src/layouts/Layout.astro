@@ -1,23 +1,81 @@
+---
+import '../styles/global.css';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const {
+	title = 'ATS Resume Checkers - Free Resume Scanner',
+	description = 'Check your resume against a job description with transparent ATS-style scoring, keyword gaps, content quality checks, and quantification guidance.',
+} = Astro.props;
+---
+
 <!doctype html>
-<html lang="en">
+<html lang="en" class="bg-canvas-soft" data-theme="light">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<meta name="description" content={description} />
+		<meta name="robots" content="index, follow" />
+		<link rel="canonical" href="https://atsresumecheckers.com/" />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content="https://atsresumecheckers.com/" />
+		<meta property="og:site_name" content="ATS Resume Checkers" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<title>{title}</title>
+		<script is:inline>
+			(() => {
+				const storageKey = 'ats-theme';
+				const getPreferredTheme = () => {
+					const storedTheme = localStorage.getItem(storageKey);
+					if (storedTheme === 'light' || storedTheme === 'dark') return storedTheme;
+					return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				};
+				const applyTheme = (theme) => {
+					document.documentElement.dataset.theme = theme;
+					document.documentElement.style.colorScheme = theme;
+				};
+				applyTheme(getPreferredTheme());
+				window.__atsApplyTheme = applyTheme;
+				window.__atsThemeStorageKey = storageKey;
+			})();
+		</script>
 	</head>
 	<body>
+		<a class="skip-link" href="#checker">Skip To Resume Checker</a>
 		<slot />
+		<script is:inline>
+			(() => {
+				const storageKey = window.__atsThemeStorageKey || 'ats-theme';
+				const applyTheme = window.__atsApplyTheme || ((theme) => {
+					document.documentElement.dataset.theme = theme;
+					document.documentElement.style.colorScheme = theme;
+				});
+				const updateButtons = () => {
+					const isDark = document.documentElement.dataset.theme === 'dark';
+					document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+						button.setAttribute('aria-pressed', String(isDark));
+						const label = button.querySelector('[data-theme-label]');
+						if (label) label.textContent = isDark ? 'Dark' : 'Light';
+					});
+				};
+				updateButtons();
+				document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+					button.addEventListener('click', () => {
+						const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+						localStorage.setItem(storageKey, nextTheme);
+						applyTheme(nextTheme);
+						updateButtons();
+					});
+				});
+			})();
+		</script>
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
